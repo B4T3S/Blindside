@@ -2,7 +2,26 @@ import { Controller } from "@hotwired/stimulus";
 
 export class EditorController extends Controller {
 
-  static targets = ["image", "url"]
+  static targets = ["image", "url", "uploader"]
+
+  connect() {
+    window.addEventListener('paste', this.imagePasted);
+  }
+
+  disconnect() {
+    window.removeEventListener('paste', this.imagePasted);
+  }
+
+  imagePasted = (event) => {
+    if (!this.hasUploaderTarget) return;
+    this.uploaderTarget.files = event.clipboardData.files;
+
+    // Create a new 'change' event
+    var event = new Event('input');
+
+    // Dispatch it.
+    this.uploaderTarget.dispatchEvent(event);
+  }
 
   close() {
     this.element.remove();

@@ -33,7 +33,7 @@
                         </div>
                     </div>
 
-                    <input name="image" data-action="editor#uploadImage" type="file" class="btn-green mt-2" />
+                    <input name="image" data-editor-target="uploader" data-action="editor#uploadImage" type="file" class="btn-green mt-2" />
                     {% if type == "option" %}
                         <input name="categoryId" type="number" value="{{ id }}" hidden />
                     {% endif %}
