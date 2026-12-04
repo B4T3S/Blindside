@@ -1,0 +1,53 @@
+<div class="w-screen h-screen fixed z-99 top-0 admin" data-controller="editor">
+    <div class="w-screen h-screen bg-black opacity-75 absolute" data-action="click->editor#close"></div>
+
+    <div class="w-screen h-screen absolute flex justify-center items-center z-100 pointer-events-none">
+        <div class="card-bg w-1/5 overflow-hidden pointer-events-auto">
+            <h1 class="font-bold text-lg"> {{ mode | title }} {{ type }}</h1>
+
+            <form method="POST" action="/admin/api/{{ type }}/{{ mode }}">
+                <div class="flex flex-col">
+                    <label class="input-label mb-0!">Name:</label>
+                    <input name="name" type="text" class="w-full" data-1p-ignore>
+                </div>
+
+                {% if type != "category" %}
+                    <div class="flex flex-col">
+                        <input name="url" data-editor-target="url" type="text" class="w-full" data-1p-ignore hidden>
+                        <label class="input-label mb-0!">
+                            {% if type == "media" %}
+                                Splash Art:
+                            {% else %}
+                                Icon:
+                            {% endif %}
+                        </label>
+                    </div>
+
+                    <div class="flex mt-2">
+                        <div class="max-h-[5em] {% if type == 'media' %}aspect-16/9{% else %}aspect-square{% endif %}">
+                            <img data-editor-target="image" src="" class="w-full h-full" />
+                        </div>
+                    </div>
+
+                    <input name="image" data-action="editor#uploadImage" type="file" class="btn-green mt-2" />
+                    {% if type == "option" %}
+                        <input name="categoryId" type="number" value="{{ id }}" hidden />
+                    {% endif %}
+                {% else %}
+                    <input name="mediaId" type="number" value="{{ id }}" hidden />
+                {% endif %}
+                <div class="flex flex-col mt-2">
+                    <div class="flex justify-between">
+                        <button type="button" data-action="editor#close" class="btn-red p-1.5 px-3 hover:scale-110">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn-green p-1.5 px-3 hover:scale-110">
+                            Save
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>

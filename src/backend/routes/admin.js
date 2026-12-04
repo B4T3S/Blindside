@@ -91,6 +91,27 @@ export function createAdminRouter(database) {
     });
   });
 
+  router.get('/media/editor{/:mode}{/:type}{/:id}', requireRole('role_admin'), async (req, res) => {
+    if (!['edit', 'new'].includes(req.params.mode)) {
+      throw new Error('Mode has to be set to "edit" or "new"!');
+    }
+
+    if (!['media', 'category', 'option'].includes(req.params.type)) {
+      throw new Error('Type has to be set to "media", "category" or "option"!');
+    }
+
+    if ((req.params.mode == 'edit' || ['category', 'option'].includes(req.params.type)) && !req.params.id) {
+      throw new Error('ID needs to be set if mode is edit or the type is category/option!');
+    }
+
+    res.render('admin/editor.html.twig', {
+      mode: req.params.mode,
+      type: req.params.type,
+      id: req.params.id,
+      mediaInput: req.params.type != 'category'
+    });
+  });
+
   router.get('/media{/:media}{/:category}{/:option}', requireRole('role_admin'), async (req, res) => {
     const selectedMedia = req.params.media;
     const selectedCategory = req.params.category;
@@ -109,7 +130,7 @@ export function createAdminRouter(database) {
 
   router.post('/api/media/:action{/:id}', [requireRole('role_admin'), urlencoded()], async (req, res) => {
     switch (req.params.action) {
-      case "add":
+      case "new":
         if (!req.body.name || !req.body.url) {
           throw new Error('Missing parameter "name" or "url"!');
         }
@@ -127,7 +148,7 @@ export function createAdminRouter(database) {
 
   router.post('/api/category/:action{/:id}', [requireRole('role_admin'), urlencoded()], async (req, res) => {
     switch (req.params.action) {
-      case "add":
+      case "new":
         if (!req.body.name || !req.body.mediaId) {
           throw new Error('Missing parameter "name" or "mediaId"!');
         }
@@ -145,7 +166,7 @@ export function createAdminRouter(database) {
 
   router.post('/api/option/:action{/:id}', [requireRole('role_admin'), urlencoded()], async (req, res) => {
     switch (req.params.action) {
-      case "add":
+      case "new":
         if (!req.body.name || !req.body.url || !req.body.categoryId) {
           throw new Error('Missing parameter "name", "url" or "categoryId"!');
         }

@@ -138,7 +138,7 @@ export class DatabaseService {
   }
 
   delete_category(id) {
-    const del = this.db.prepare("DELETE FROM category WHERE id = ?");
+    const del = this.db.prepare("DELETE FROM categories WHERE id = ?");
 
     del.run(id);
     del.finalize();
