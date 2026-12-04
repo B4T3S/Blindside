@@ -104,11 +104,34 @@ export function createAdminRouter(database) {
       throw new Error('ID needs to be set if mode is edit or the type is category/option!');
     }
 
+    let oldName, oldImage;
+
+    if (req.params.mode == 'edit') {
+      let dbObject;
+
+      switch (req.params.type) {
+        case 'media':
+          dbObject = await database.get_media(req.params.id);
+          break;
+        case 'category':
+          dbObject = await database.get_category(req.params.id);
+          break;
+        case 'option':
+          dbObject = await database.get_option(req.params.id);
+          break;
+      }
+
+      oldName = dbObject.name;
+      oldImage = req.params.type == 'media' ? dbObject.splash_art_url : dbObject.icon_url;
+    }
+
     res.render('admin/editor.html.twig', {
       mode: req.params.mode,
       type: req.params.type,
       id: req.params.id,
-      mediaInput: req.params.type != 'category'
+      mediaInput: req.params.type != 'category',
+      oldName,
+      oldImage
     });
   });
 
@@ -131,11 +154,16 @@ export function createAdminRouter(database) {
   router.post('/api/media/:action{/:id}', [requireRole('role_admin'), urlencoded()], async (req, res) => {
     switch (req.params.action) {
       case "new":
+      case "edit":
         if (!req.body.name || !req.body.url) {
           throw new Error('Missing parameter "name" or "url"!');
         }
 
-        const id = await database.add_media(req.body.name, req.body.url);
+        if (req.params.action == 'edit' && !req.body.id) {
+          throw new Error('No ID passed for editing!');
+        }
+
+        const id = await database.add_or_update_media(req.body.id, req.body.name, req.body.url);
         if(!id)
           return res.redirect('/admin/media');
 
@@ -149,11 +177,16 @@ export function createAdminRouter(database) {
   router.post('/api/category/:action{/:id}', [requireRole('role_admin'), urlencoded()], async (req, res) => {
     switch (req.params.action) {
       case "new":
+      case "edit":
         if (!req.body.name || !req.body.mediaId) {
           throw new Error('Missing parameter "name" or "mediaId"!');
         }
 
-        const id = await database.add_category(req.body.mediaId, req.body.name);
+        if (req.params.action == 'edit' && !req.body.id) {
+          throw new Error('No ID passed for editing!');
+        }
+
+        const id = await database.add_or_update_category(req.body.id, req.body.mediaId, req.body.name);
         if(!id)
             return res.redirect('/admin/media');
 
@@ -167,11 +200,16 @@ export function createAdminRouter(database) {
   router.post('/api/option/:action{/:id}', [requireRole('role_admin'), urlencoded()], async (req, res) => {
     switch (req.params.action) {
       case "new":
+      case "edit":
         if (!req.body.name || !req.body.url || !req.body.categoryId) {
           throw new Error('Missing parameter "name", "url" or "categoryId"!');
         }
 
-        const id = await database.add_option(req.body.categoryId, req.body.name, req.body.url);
+        if (req.params.action == 'edit' && !req.body.id) {
+          throw new Error('No ID passed for editing!');
+        }
+
+        const id = await database.add_or_update_option(req.body.id, req.body.categoryId, req.body.name, req.body.url);
         if(!id)
           return res.redirect('/admin/media');
 

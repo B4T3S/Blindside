@@ -8,12 +8,16 @@
             <form method="POST" action="/admin/api/{{ type }}/{{ mode }}">
                 <div class="flex flex-col">
                     <label class="input-label mb-0!">Name:</label>
-                    <input name="name" type="text" class="w-full" data-1p-ignore>
+                    <input name="name" type="text" class="w-full" value="{{ oldName }}" data-1p-ignore>
                 </div>
+
+                {% if mode == "edit" %}
+                    <input name="id" type="number" value="{{ id }}" hidden />
+                {% endif %}
 
                 {% if type != "category" %}
                     <div class="flex flex-col">
-                        <input name="url" data-editor-target="url" type="text" class="w-full" data-1p-ignore hidden>
+                        <input name="url" data-editor-target="url" type="text" value="{{ oldImage }}" class="w-full" data-1p-ignore hidden>
                         <label class="input-label mb-0!">
                             {% if type == "media" %}
                                 Splash Art:
@@ -25,7 +29,7 @@
 
                     <div class="flex mt-2">
                         <div class="max-h-[5em] {% if type == 'media' %}aspect-16/9{% else %}aspect-square{% endif %}">
-                            <img data-editor-target="image" src="" class="w-full h-full" />
+                            <img data-editor-target="image" src="{{ oldImage }}" class="w-full h-full" />
                         </div>
                     </div>
 

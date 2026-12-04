@@ -19,11 +19,16 @@
                                 <td class="ps-1">{{ loop.index }}.</td>
                                 <td>{{ game.name }}</td>
                                 <td class="text-right w-5">
-                                    <form action="/admin/api/media/delete/{{ game.id }}" method="POST">
-                                        <button type="submit" class="btn-red px-1.5 py-1">
-                                            <i class="fa-solid fa-trash"></i>
+                                    <div class="flex flex-row">
+                                        <button data-action="admin#editMedia:stop" data-admin-media-param="{{ game.id }}" class="btn-blue px-1.5 py-1 mr-2">
+                                            <i class="fa-solid fa-pen"></i>
                                         </button>
-                                    </form>
+                                        <form action="/admin/api/media/delete/{{ game.id }}" method="POST">
+                                            <button type="submit" class="btn-red px-1.5 py-1">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         {% endfor %}
@@ -57,11 +62,16 @@
                                 <td class="ps-1">{{ loop.index }}.</td>
                                 <td>{{ category.name }}</td>
                                 <td class="text-right w-5">
-                                    <form action="/admin/api/category/delete/{{ category.id }}" method="POST">
-                                        <button type="submit" class="btn-red px-1.5 py-1">
-                                            <i class="fa-solid fa-trash"></i>
+                                    <div class="flex flex-row">
+                                        <button data-action="admin#editCategory:stop" data-admin-category-param="{{ category.id }}" class="btn-blue px-1.5 py-1 mr-2">
+                                            <i class="fa-solid fa-pen"></i>
                                         </button>
-                                    </form>
+                                        <form action="/admin/api/category/delete/{{ category.id }}" method="POST">
+                                            <button type="submit" class="btn-red px-1.5 py-1">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         {% endfor %}
@@ -96,11 +106,16 @@
                                 <td class="ps-1">{{ loop.index }}.</td>
                                 <td>{{ option.name }}</td>
                                 <td class="text-right w-5">
-                                    <form action="/admin/api/option/delete/{{ option.id }}" method="POST">
-                                        <button type="submit" class="btn-red px-1.5 py-1">
-                                            <i class="fa-solid fa-trash"></i>
+                                    <div class="flex flex-row">
+                                        <button data-action="admin#editOption:stop" data-admin-option-param="{{ option.id }}" class="btn-blue px-1.5 py-1 mr-2">
+                                            <i class="fa-solid fa-pen"></i>
                                         </button>
-                                    </form>
+                                        <form action="/admin/api/option/delete/{{ option.id }}" method="POST">
+                                            <button type="submit" class="btn-red px-1.5 py-1">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         {% endfor %}

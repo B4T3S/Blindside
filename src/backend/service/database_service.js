@@ -42,6 +42,26 @@ export class DatabaseService {
     });
   }
 
+  get_db_counts() {
+    return new Promise((resolve) => {
+      const tables = ["media", "categories", "options"];
+
+      const query = tables
+        .map((name) => `SELECT '${name.replace(/'/g, "''")}' AS name, COUNT(*) AS count FROM "${name.replace(/"/g, '""')}"`)
+        .join(' UNION ALL ') + ' ORDER BY count DESC';
+
+      // 3. Execute once and return [{ name: 'users', count: 1420 }, ...]
+      this.db.prepare(query).all((err, rows) => {
+        if (err) {
+          console.error(err);
+          return [];
+        }
+
+        resolve(Object.fromEntries(rows.map(({ name, count }) => [name, count])));
+      });
+    })
+  }
+
   get_all_media() {
     return new Promise((resolve) => {
       const sql = 'SELECT * FROM media';
@@ -57,22 +77,37 @@ export class DatabaseService {
     });
   }
 
-  add_media(name, splash_art_url) {
+  add_or_update_media(id, name, splash_art_url) {
     return new Promise((resolve) => {
-      const insert = this.db.prepare('INSERT INTO media (name, splash_art_url) VALUES(?, ?);');
+      const insert = this.db.prepare('INSERT INTO media (id, name, splash_art_url) VALUES(?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, splash_art_url = excluded.splash_art_url RETURNING id;');
 
-      insert.run(name, splash_art_url, function (err) {
+      insert.get(id, name, splash_art_url, function (err, row) {
         if(err) {
           console.log(err);
           return;
         }
 
-        const id = this.lastID;
-
         insert.finalize();
-        resolve(id);
+        resolve(row.id);
       });
     });
+  }
+
+  get_media(id) {
+    return new Promise((resolve) => {
+      const query = this.db.prepare('SELECT * FROM media WHERE id = ?;');
+
+      query.all(id, function (err, rows) {
+        if (err) {
+          console.log(err);
+          return;
+        }
+
+        if (rows.length > 0) {
+          resolve(rows[0]);
+        }
+      })
+    })
   }
 
   delete_media(id) {
@@ -97,44 +132,39 @@ export class DatabaseService {
     });
   }
 
-  get_db_counts() {
+  add_or_update_category(id, mediaId, name) {
     return new Promise((resolve) => {
-      const tables = ["media", "categories", "options"];
+      const insert = this.db.prepare("INSERT INTO categories (id, name, media_id) VALUES(?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name RETURNING id;");
 
-      const query = tables
-        .map((name) => `SELECT '${name.replace(/'/g, "''")}' AS name, COUNT(*) AS count FROM "${name.replace(/"/g, '""')}"`)
-        .join(' UNION ALL ') + ' ORDER BY count DESC';
-
-      // 3. Execute once and return [{ name: 'users', count: 1420 }, ...]
-      this.db.prepare(query).all((err, rows) => {
-        if (err) {
-          console.error(err);
-          return [];
-        }
-
-        resolve(Object.fromEntries(rows.map(({ name, count }) => [name, count])));
-      });
-    })
-  }
-
-  add_category(mediaId, name) {
-    return new Promise((resolve) => {
-      const insert = this.db.prepare("INSERT INTO categories (name, media_id) VALUES(?, ?);");
-
-      insert.run(name, mediaId, function (err) {
+      insert.get(id, name, mediaId, function (err, row) {
         if(err) {
           console.log(err);
           return;
         }
 
-        const id = this.lastID;
-
         insert.finalize();
-        resolve(id);
+        resolve(row.id);
       });
 
     });
 
+  }
+
+  get_category(id) {
+    return new Promise((resolve) => {
+      const query = this.db.prepare('SELECT * FROM categories WHERE id = ?;');
+
+      query.all(id, function (err, rows) {
+        if (err) {
+          console.log(err);
+          return;
+        }
+
+        if (rows.length > 0) {
+          resolve(rows[0]);
+        }
+      })
+    })
   }
 
   delete_category(id) {
@@ -159,22 +189,37 @@ export class DatabaseService {
     })
   }
 
-  add_option(categoryId, name, iconUrl) {
+  add_or_update_option(id, categoryId, name, iconUrl) {
     return new Promise((resolve) => {
-      const insert = this.db.prepare("INSERT INTO options (name, category_id, icon_url) VALUES(?, ?, ?);");
+      const insert = this.db.prepare("INSERT INTO options (id, name, category_id, icon_url) VALUES(?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, icon_url = excluded.icon_url RETURNING id;");
 
-      insert.run(name, categoryId, iconUrl, function(err) {
+      insert.get(id, name, categoryId, iconUrl, function(err, row) {
         if(err) {
           console.log(err);
           return;
         }
 
-        const id = this.lastID;
-
         insert.finalize();
-        resolve(id);
+        resolve(row.id);
       });
     });
+  }
+
+  get_option(id) {
+    return new Promise((resolve) => {
+      const query = this.db.prepare('SELECT * FROM options WHERE id = ?;');
+
+      query.all(id, function (err, rows) {
+        if (err) {
+          console.log(err);
+          return;
+        }
+
+        if (rows.length > 0) {
+          resolve(rows[0]);
+        }
+      })
+    })
   }
 
   delete_option(id) {

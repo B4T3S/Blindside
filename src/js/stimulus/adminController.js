@@ -17,12 +17,24 @@ export class AdminController extends Controller {
     this.openEditor('new', 'media');
   }
 
+  editMedia(event) {
+    this.openEditor('edit', 'media', event.params.media);
+  }
+
   addCategory(event) {
     this.openEditor('new', 'category', event.params.media);
   }
 
+  editCategory(event) {
+    this.openEditor('edit', 'category', event.params.category);
+  }
+
   addOption(event) {
     this.openEditor('new', 'option', event.params.category);
+  }
+
+  editOption(event) {
+    this.openEditor('edit', 'option', event.params.option);
   }
 
   openEditor(mode, type, id) {

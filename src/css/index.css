@@ -70,6 +70,9 @@
     --red: #dd6638;
     --red-secondary: #b44b21;
 
+    --blue: #60CDE3;
+    --blue-secondary: #53abd8;
+
     color: var(--text-color);
 
     font-family: "Road Rage", system-ui;
@@ -470,6 +473,16 @@ button {
 
         &:hover {
             background-color: var(--red-secondary);
+            @apply text-white;
+        }
+    }
+
+    .btn-blue {
+        @apply text-black cursor-pointer relative transition-all;
+        background-color: var(--blue);
+
+        &:hover {
+            background-color: var(--blue-secondary);
             @apply text-white;
         }
     }
